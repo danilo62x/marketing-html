@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Contatos — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STATUS_COLOR = { ativo: 'success', inativo: 'gray', descadastrado: 'error' };
+    let f = { status: '', tag: '', listId: '' };
+
+    function engagementBar(e) {
+      const color = e >= 60 ? 'bg-success-500' : e >= 30 ? 'bg-warning-500' : 'bg-error-500';
+      return '<div class="flex items-center gap-2"><span class="h-1.5 w-16 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"><span class="block h-full rounded-full ' + color + '" style="width:' + e + '%"></span></span><span class="text-xs text-muted">' + e + '</span></div>';
+    }
+
+    function columns() {
+      const t = UI.t, icon = UI.icon;
+      return [
+        {
+          key: 'name', header: t('contacts.columns.name'),
+          render: function (c) {
+            const initials = c.name.split(' ').slice(0, 2).map(function (w) { return w[0]; }).join('');
+            return '<button type="button" data-detail="' + c.id + '" class="flex items-center gap-3 text-left"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">' + initials + '</span><div><p class="font-medium text-heading hover:text-brand-600">' + c.name + '</p><p class="text-xs text-muted">' + c.email + '</p></div></button>';
+          },
+        },
+        { key: 'tags', header: t('contacts.columns.tags'), sortable: false, render: function (c) { return UI.tagChips(c.tags, 2); } },
+        { key: 'engagement', header: t('contacts.columns.engagement'), render: function (c) { return engagementBar(c.engagement); } },
+        { key: 'status', header: t('contacts.columns.status'), render: function (c) { return UI.badge(t('contacts.statuses.' + c.status), STATUS_COLOR[c.status]); } },
+        {
+          key: 'actions', header: '', sortable: false, align: 'right',
+          render: function (c) {
+            return '<div class="flex justify-end"><button type="button" data-remove="' + c.id + '" class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/10" aria-label="' + t('common.delete') + '">' + icon('trash', { size: 16 }) + '</button></div>';
+          },
+        },
+      ];
+    }
+
+    function filtered() {
+      return Query.filterContacts(Mkt.getContacts(), { status: f.status, tag: f.tag, listId: f.listId ? Number(f.listId) : undefined });
+    }
+
+    function detailBody(c) {
+      const t = UI.t;
+      const lists = c.lists.map(function (id) { const l = Data.getList(id); return '<span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-300">' + (l ? l.name : '#' + id) + '</span>'; }).join('');
+      return '<div class="space-y-6"><div class="flex flex-wrap items-center gap-2">' + UI.badge(t('contacts.statuses.' + c.status), STATUS_COLOR[c.status]) + '<span class="text-xs text-muted">' + c.location + '</span></div>' +
+        '<div class="grid grid-cols-3 gap-3">' +
+        UI.metricStat({ label: t('contacts.detail.received'), value: String(c.received), icon: 'mail' }) +
+        UI.metricStat({ label: t('contacts.detail.opens'), value: String(c.opens), icon: 'mail-open' }) +
+        UI.metricStat({ label: t('contacts.detail.clicks'), value: String(c.clicks), icon: 'mouse-pointer-click' }) + '</div>' +
+        '<div><p class="mb-2 text-xs font-medium text-muted">' + t('contacts.detail.engagement') + '</p><div class="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700"><span class="block h-full rounded-full bg-brand-500" style="width:' + c.engagement + '%"></span></div><p class="mt-1 text-right text-xs text-muted">' + c.engagement + '/100</p></div>' +
+        '<div><p class="mb-2 text-xs font-medium text-muted">' + t('contacts.columns.tags') + '</p>' + UI.tagChips(c.tags, 10) + '</div>' +
+        '<div><p class="mb-2 text-xs font-medium text-muted">' + t('contacts.detail.lists') + '</p><div class="flex flex-wrap gap-1.5">' + lists + '</div></div>' +
+        '<p class="text-xs text-muted">' + t('contacts.detail.subscribed') + ': ' + UI.fmtDate(c.subscribedAt) + '</p></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const statusSel = '<select data-f="status" class="' + UI.selectClass + '"><option value="">' + t('contacts.filters.allStatuses') + '</option>' + ['ativo', 'inativo', 'descadastrado'].map(function (s) { return '<option value="' + s + '"' + (s === f.status ? ' selected' : '') + '>' + t('contacts.statuses.' + s) + '</option>'; }).join('') + '</select>';
+      const tagSel = '<select data-f="tag" class="' + UI.selectClass + '"><option value="">' + t('contacts.filters.allTags') + '</option>' + Data.ALL_TAGS.map(function (tag) { return '<option value="' + tag + '"' + (tag === f.tag ? ' selected' : '') + '>' + t('tags.' + tag, tag) + '</option>'; }).join('') + '</select>';
+      const listSel = '<select data-f="listId" class="' + UI.selectClass + '"><option value="">' + t('contacts.filters.allLists') + '</option>' + Mkt.getLists().map(function (l) { return '<option value="' + l.id + '"' + (String(l.id) === f.listId ? ' selected' : '') + '>' + l.name + '</option>'; }).join('') + '</select>';
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('contacts.title'), subtitle: t('contacts.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('contacts.title') }],
+          action: '<button type="button" data-import class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('upload-cloud', { size: 16 }) + ' ' + t('contacts.import') + '</button>',
+        }) +
+        UI.filterBar({ search: false, controls: statusSel + tagSel + listSel }) +
+        UI.dataTable({ id: 'mg-contacts-table', columns: columns(), rows: filtered(), pageSize: 12, searchKeys: ['name', 'email'] }) +
+        UI.drawer('mg-contact-drawer', { size: 'md' });
+      UI.renderTable('mg-contacts-table');
+    };
+
+    function openDetail(id) {
+      const c = Mkt.getContacts().find(function (x) { return x.id === id; });
+      if (!c) return;
+      const d = document.getElementById('mg-contact-drawer');
+      d.querySelector('[data-drawer-head]').innerHTML = '<h2 class="truncate text-lg font-semibold text-heading">' + c.name + '</h2><p class="mt-0.5 truncate text-sm text-muted">' + c.email + '</p>';
+      d.querySelector('[data-drawer-body]').innerHTML = detailBody(c);
+      UI.openDrawer('mg-contact-drawer');
+    }
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-f]');
+      if (sel) { f[sel.getAttribute('data-f')] = sel.value; UI.setTableRows('mg-contacts-table', filtered()); }
+    });
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-import]')) { const n = Mkt.importContacts(); UI.notify(t('contacts.imported', { count: n }), 'success'); UI.setTableRows('mg-contacts-table', filtered()); return; }
+      const detail = e.target.closest('[data-detail]');
+      if (detail) { openDetail(Number(detail.getAttribute('data-detail'))); return; }
+      const remove = e.target.closest('[data-remove]');
+      if (remove) { Mkt.removeContact(Number(remove.getAttribute('data-remove'))); UI.notify(t('contacts.removed'), 'success'); UI.setTableRows('mg-contacts-table', filtered()); return; }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

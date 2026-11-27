@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Email Marketing — Campanhas &amp; Automação</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let charts = [];
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const user = Auth.getUser();
+      const campaigns = Mkt.getCampaigns();
+      const contacts = Mkt.getContacts();
+      const m = Query.computeMetrics(campaigns, contacts);
+      const recent = Query.recentCampaigns(campaigns);
+
+      const kpis =
+        UI.kpiCard({ title: t('dashboard.kpis.subscribers'), value: UI.fmtNum(m.subscribers), icon: 'users', accent: 'brand', trend: 'up', trendValue: '6,5%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.openRate'), value: UI.fmtPct(m.avgOpenRate), icon: 'mail-open', accent: 'success', trend: 'up', trendValue: '2,1%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.clickRate'), value: UI.fmtPct(m.avgClickRate), icon: 'mouse-pointer-click', accent: 'info', trend: 'up', trendValue: '0,8%' }) +
+        UI.kpiCard({ title: t('dashboard.kpis.campaignsSent'), value: m.campaignsSent, icon: 'send', accent: 'warning', hint: t('dashboard.kpis.thisPeriod') });
+
+      const recentRows = recent.map(function (c) {
+        const list = Data.getList(c.listId);
+        return '<tr class="border-b border-themed last:border-0"><td class="py-3 pr-4 font-medium text-heading">' + c.name + '</td>' +
+          '<td class="py-3 pr-4">' + UI.statusPill(c.status) + '</td>' +
+          '<td class="py-3 pr-4 text-muted">' + (list ? list.name : '—') + '</td>' +
+          '<td class="py-3 text-right font-semibold text-heading">' + (c.status === 'enviada' ? UI.fmtPct(Query.openRate(c)) : '—') + '</td></tr>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.welcome', { name: (user && user.name) || '' }) }) +
+        '<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">' + kpis + '</div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><h3 class="text-base font-semibold text-heading">' + t('dashboard.sendsTitle') + '</h3><div class="mt-4" id="chart-sends"></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.growthTitle') + '</h3><div class="mt-4" id="chart-growth"></div></div>' +
+        '</div>' +
+        '<div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-3">' +
+        '<div class="surface-card rounded-2xl border p-5 xl:col-span-2"><div class="flex items-center justify-between"><h3 class="text-base font-semibold text-heading">' + t('dashboard.recentCampaigns') + '</h3><a href="app-campanhas.html" class="text-sm font-medium text-brand-600 hover:text-brand-700">' + t('common.viewAll') + '</a></div>' +
+        '<div class="mt-4 overflow-x-auto"><table class="w-full text-left text-sm"><thead><tr class="border-b border-themed text-muted">' +
+        '<th class="pb-2 pr-4 font-medium">' + t('campaigns.columns.name') + '</th><th class="pb-2 pr-4 font-medium">' + t('campaigns.columns.status') + '</th><th class="pb-2 pr-4 font-medium">' + t('campaigns.columns.list') + '</th><th class="pb-2 text-right font-medium">' + t('campaigns.columns.openRate') + '</th>' +
+        '</tr></thead><tbody>' + recentRows + '</tbody></table></div></div>' +
+        '<div class="surface-card rounded-2xl border p-5"><h3 class="text-base font-semibold text-heading">' + t('dashboard.performanceTitle') + '</h3><div class="mt-4" id="chart-perf"></div></div>' +
+        '</div>' +
+        '<p class="mt-5 text-center text-xs text-muted">' + UI.fmtDate(new Date().toISOString()) + '</p>';
+
+      renderCharts();
+    };
+
+    function renderCharts() {
+      if (typeof ApexCharts === 'undefined') return;
+      charts.forEach(function (c) { c.destroy(); });
+      charts = [];
+      const t = UI.t;
+      const dark = UIState.get().darkMode;
+      const baseText = dark ? '#98a2b3' : '#667085';
+      const grid = dark ? '#1f2937' : '#e4e7ec';
+      const common = {
+        chart: { fontFamily: 'Outfit, sans-serif', toolbar: { show: false }, foreColor: baseText },
+        grid: { borderColor: grid, strokeDashArray: 3 },
+        dataLabels: { enabled: false },
+        tooltip: { theme: dark ? 'dark' : 'light' },
+      };
+
+      const S = Data.SENDS_SERIES;
+      const sendsEl = document.getElementById('chart-sends');
+      if (sendsEl) {
+        const c = new ApexCharts(sendsEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'area', height: 300 }),
+          series: [
+            { name: t('dashboard.series.sends'), data: S.sends },
+            { name: t('dashboard.series.opens'), data: S.opens },
+            { name: t('dashboard.series.clicks'), data: S.clicks },
+          ],
+          xaxis: { categories: S.categories },
+          yaxis: { labels: { formatter: function (v) { return UI.fmtCompact(v); } } },
+          stroke: { curve: 'smooth', width: 2 },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.4, opacityTo: 0.05 } },
+          legend: { show: true, position: 'top' },
+          colors: ['#465fff', '#12b76a', '#f79009'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const G = Data.LIST_GROWTH;
+      const growthEl = document.getElementById('chart-growth');
+      if (growthEl) {
+        const c = new ApexCharts(growthEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'bar', height: 300, stacked: true }),
+          series: [
+            { name: t('dashboard.series.added'), data: G.added },
+            { name: t('dashboard.series.removed'), data: G.removed },
+          ],
+          xaxis: { categories: G.categories },
+          plotOptions: { bar: { columnWidth: '45%', borderRadius: 3 } },
+          legend: { show: true, position: 'top' },
+          colors: ['#12b76a', '#f04438'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+
+      const perf = Query.campaignPerformance(Mkt.getCampaigns());
+      const perfEl = document.getElementById('chart-perf');
+      if (perfEl) {
+        const c = new ApexCharts(perfEl, Object.assign({}, common, {
+          chart: Object.assign({}, common.chart, { type: 'bar', height: 280 }),
+          series: [
+            { name: t('campaigns.columns.openRate'), data: perf.map(function (p) { return p.openRate; }) },
+            { name: t('campaigns.columns.clickRate'), data: perf.map(function (p) { return p.clickRate; }) },
+          ],
+          xaxis: { categories: perf.map(function (p) { return p.name; }), labels: { rotate: -25, style: { fontSize: '10px' } } },
+          yaxis: { labels: { formatter: function (v) { return Math.round(v) + '%'; } } },
+          plotOptions: { bar: { columnWidth: '50%', borderRadius: 4 } },
+          legend: { show: true, position: 'top' },
+          colors: ['#465fff', '#0ba5ec'],
+        }));
+        c.render();
+        charts.push(c);
+      }
+    }
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-action="toggle-dark"]')) setTimeout(renderCharts, 50);
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

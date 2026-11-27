@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Preços — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="public">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const PLANS = [
+      { id: 'free', monthly: 0, yearly: 0, contacts: '500', features: ['f1', 'f2', 'f3'] },
+      { id: 'starter', monthly: 49, yearly: 39, contacts: '5.000', features: ['f1', 'f2', 'f3', 'f4'] },
+      { id: 'growth', monthly: 129, yearly: 99, contacts: '25.000', popular: true, features: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6'] },
+      { id: 'scale', monthly: 299, yearly: 249, contacts: '100.000', features: ['f1', 'f2', 'f3', 'f4', 'f5', 'f6', 'f7'] },
+    ];
+    window.__yearly = false;
+
+    function planCard(p) {
+      const t = UI.t, icon = UI.icon;
+      const price = window.__yearly ? p.yearly : p.monthly;
+      return '<div class="surface-card relative flex flex-col rounded-2xl border p-6 ' + (p.popular ? 'border-brand-500 shadow-theme-md ring-1 ring-brand-500' : '') + '">' +
+        (p.popular ? '<span class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-brand-500 px-3 py-1 text-xs font-medium text-white">' + t('pricing.popular') + '</span>' : '') +
+        '<h3 class="text-lg font-semibold text-heading">' + t('pricing.plans.' + p.id + '.name') + '</h3>' +
+        '<p class="mt-1 text-sm text-muted">' + t('pricing.plans.' + p.id + '.desc') + '</p>' +
+        '<div class="mt-5"><span class="text-3xl font-bold text-heading">' + (price === 0 ? t('pricing.freePrice') : UI.fmtCurrency(price)) + '</span>' + (price !== 0 ? '<span class="text-sm text-muted">/' + t('pricing.perMonth') + '</span>' : '') + '</div>' +
+        '<p class="mt-2 text-xs text-muted">' + t('pricing.upToContacts', { count: p.contacts }) + '</p>' +
+        '<a href="registro.html" class="mt-5 flex h-11 items-center justify-center rounded-lg text-sm font-medium transition ' + (p.popular ? 'bg-brand-500 text-white hover:bg-brand-600' : 'border border-themed text-body hover:bg-gray-50 dark:hover:bg-gray-800') + '">' + t('pricing.choose') + '</a>' +
+        '<ul class="mt-6 space-y-2.5 border-t border-themed pt-5">' +
+        p.features.map((f) => '<li class="flex items-start gap-2 text-sm text-body">' + icon('check', { size: 16, className: 'mt-0.5 text-success-500' }) + t('pricing.features.' + f) + '</li>').join('') +
+        '</ul></div>';
+    }
+
+    function plansGrid() {
+      return PLANS.map(planCard).join('');
+    }
+
+    function toggleRow() {
+      const t = UI.t;
+      return '<div class="mt-6 flex items-center justify-center gap-3" id="mg-cycle">' +
+        '<span class="text-sm ' + (!window.__yearly ? 'font-semibold text-heading' : 'text-muted') + '">' + t('pricing.monthly') + '</span>' +
+        UI.switchToggle(window.__yearly, 'data-toggle-cycle') +
+        '<span class="text-sm ' + (window.__yearly ? 'font-semibold text-heading' : 'text-muted') + '">' + t('pricing.yearly') + ' <span class="text-success-600">' + t('pricing.save') + '</span></span></div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('mg-main').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"><div class="mx-auto max-w-2xl text-center"><h1 class="text-3xl font-bold text-heading sm:text-4xl">' + t('pricing.title') + '</h1><p class="mt-3 text-muted">' + t('pricing.subtitle') + '</p>' + toggleRow() + '</div>' +
+        '<div class="mt-12 grid gap-6 lg:grid-cols-4" id="mg-plans">' + plansGrid() + '</div></div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-toggle-cycle]')) {
+        window.__yearly = !window.__yearly;
+        const cycle = document.getElementById('mg-cycle');
+        const plans = document.getElementById('mg-plans');
+        if (cycle) cycle.outerHTML = toggleRow();
+        if (plans) plans.innerHTML = plansGrid();
+      }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

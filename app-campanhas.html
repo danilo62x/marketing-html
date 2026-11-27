@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Campanhas — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const STATUSES = ['rascunho', 'agendada', 'enviada'];
+    let statusFilter = '';
+
+    function columns() {
+      const t = UI.t, icon = UI.icon;
+      return [
+        {
+          key: 'name', header: t('campaigns.columns.name'),
+          render: function (c) {
+            return '<button type="button" data-detail="' + c.id + '" class="text-left"><p class="font-medium text-heading hover:text-brand-600">' + c.name + '</p><p class="text-xs text-muted">' + c.subject + '</p></button>';
+          },
+        },
+        { key: 'status', header: t('campaigns.columns.status'), render: function (c) { return UI.statusPill(c.status); } },
+        { key: 'listId', header: t('campaigns.columns.list'), sortable: false, render: function (c) { const l = Data.getList(c.listId); return '<span class="text-muted">' + (l ? l.name : '—') + '</span>'; } },
+        { key: 'recipients', header: t('campaigns.columns.recipients'), align: 'right', render: function (c) { return UI.fmtNum(c.recipients); } },
+        { key: 'openRate', header: t('campaigns.columns.openRate'), align: 'right', sortable: false, render: function (c) { return c.status === 'enviada' ? UI.fmtPct(Query.openRate(c)) : '—'; } },
+        { key: 'clickRate', header: t('campaigns.columns.clickRate'), align: 'right', sortable: false, render: function (c) { return c.status === 'enviada' ? UI.fmtPct(Query.clickRate(c)) : '—'; } },
+        {
+          key: 'actions', header: '', sortable: false, align: 'right',
+          render: function (c) {
+            const send = c.status !== 'enviada'
+              ? '<button type="button" data-send="' + c.id + '" class="rounded-md p-1.5 text-muted hover:bg-brand-50 hover:text-brand-600 dark:hover:bg-brand-500/10" title="' + t('campaigns.send') + '">' + icon('send', { size: 16 }) + '</button>'
+              : '';
+            return '<div class="flex justify-end gap-1">' + send + '<button type="button" data-remove="' + c.id + '" class="rounded-md p-1.5 text-muted hover:bg-error-50 hover:text-error-600 dark:hover:bg-error-500/10" aria-label="' + t('common.delete') + '">' + icon('trash', { size: 16 }) + '</button></div>';
+          },
+        },
+      ];
+    }
+
+    function filtered() {
+      return Query.filterCampaigns(Mkt.getCampaigns(), { status: statusFilter });
+    }
+
+    function createModal() {
+      const t = UI.t;
+      const lists = Mkt.getLists();
+      const inputCls = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+      const body =
+        '<form data-campaign-form class="space-y-5">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.name') + '</label><input name="name" required placeholder="' + t('campaigns.form.namePh') + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.subjectField') + '</label><input name="subject" required placeholder="' + t('campaigns.form.subjectPh') + '" class="' + inputCls + '"/></div>' +
+        '<div class="grid gap-5 sm:grid-cols-2">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.sender') + '</label><input name="sender" required value="' + Data.DEMO_SENDER + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.list') + '</label><select name="listId" class="' + inputCls + '">' + lists.map(function (l) { return '<option value="' + l.id + '">' + l.name + '</option>'; }).join('') + '</select></div></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.body') + '</label><textarea name="body" required rows="6" placeholder="' + t('campaigns.form.bodyPh') + '" class="w-full rounded-lg border border-themed bg-transparent px-3.5 py-2.5 text-sm text-body outline-none focus:border-brand-300 focus-ring"></textarea><p class="mt-1 text-xs text-muted">' + t('campaigns.form.bodyHint') + '</p></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('campaigns.form.schedule') + '</label><input name="scheduledAt" type="datetime-local" class="' + inputCls + '"/><p class="mt-1 text-xs text-muted">' + t('campaigns.form.scheduleHint') + '</p></div>' +
+        '<p data-form-error class="hidden text-sm text-error-600"></p>' +
+        '<div class="flex justify-end gap-2 border-t border-themed pt-4"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button><button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('campaigns.form.save') + '</button></div></form>';
+      return UI.modal('mg-campaign-modal', { title: t('campaigns.new'), subtitle: t('campaigns.form.subtitle'), size: 'lg', body: body });
+    }
+
+    function detailBody(c) {
+      const t = UI.t, list = Data.getList(c.listId);
+      let metrics;
+      if (c.status === 'enviada') {
+        metrics = '<div class="grid grid-cols-2 gap-3">' +
+          UI.metricStat({ label: t('campaigns.columns.openRate'), value: UI.fmtPct(Query.openRate(c)), icon: 'mail-open', trend: 'up', trendValue: '3,1%' }) +
+          UI.metricStat({ label: t('campaigns.columns.clickRate'), value: UI.fmtPct(Query.clickRate(c)), icon: 'mouse-pointer-click', trend: 'up', trendValue: '1,2%' }) +
+          UI.metricStat({ label: t('campaigns.detail.conversion'), value: UI.fmtPct(Query.conversionRate(c)), icon: 'target' }) +
+          UI.metricStat({ label: t('campaigns.detail.sent'), value: UI.fmtNum(c.sent), icon: 'send' }) + '</div>';
+      } else {
+        metrics = '<p class="rounded-lg border border-dashed border-themed p-4 text-center text-sm text-muted">' + t('campaigns.detail.noMetrics') + '</p>';
+      }
+      const sendBtn = c.status !== 'enviada'
+        ? '<button type="button" data-detail-send="' + c.id + '" class="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-medium text-white hover:bg-brand-600">' + UI.icon('send', { size: 16 }) + ' ' + t('campaigns.send') + '</button>'
+        : '';
+      return '<div class="space-y-6"><div class="flex items-center gap-3">' + UI.statusPill(c.status) + '<span class="text-xs text-muted">' + (list ? list.name : '') + '</span></div>' +
+        '<dl class="grid grid-cols-2 gap-3 text-sm">' +
+        '<div><dt class="text-xs text-muted">' + t('campaigns.detail.sender') + '</dt><dd class="text-body">' + c.sender + '</dd></div>' +
+        '<div><dt class="text-xs text-muted">' + t('campaigns.detail.recipients') + '</dt><dd class="text-body">' + UI.fmtNum(c.recipients) + '</dd></div>' +
+        '<div><dt class="text-xs text-muted">' + t('campaigns.detail.scheduled') + '</dt><dd class="text-body">' + UI.fmtDateTime(c.scheduledAt) + '</dd></div>' +
+        '<div><dt class="text-xs text-muted">' + t('campaigns.detail.sentAt') + '</dt><dd class="text-body">' + UI.fmtDateTime(c.sentAt) + '</dd></div></dl>' +
+        metrics +
+        '<div><p class="mb-2 text-xs font-medium text-muted">' + t('campaigns.detail.preview') + '</p><div class="rounded-xl border border-themed bg-gray-50 p-4 text-sm text-body dark:bg-gray-900"><p class="mb-2 font-semibold text-heading">' + c.subject + '</p><p class="whitespace-pre-line text-muted">' + c.body + '</p></div></div>' +
+        sendBtn + '</div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      const statusOpts = '<option value="">' + t('campaigns.filters.allStatuses') + '</option>' + STATUSES.map(function (s) { return '<option value="' + s + '"' + (s === statusFilter ? ' selected' : '') + '>' + t('campaigns.statuses.' + s) + '</option>'; }).join('');
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('campaigns.title'), subtitle: t('campaigns.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('campaigns.title') }],
+          action: '<button type="button" data-new-campaign class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('campaigns.new') + '</button>',
+        }) +
+        UI.filterBar({ search: false, controls: '<select data-status-filter class="' + UI.selectClass + '">' + statusOpts + '</select>' }) +
+        UI.dataTable({ id: 'mg-campaigns-table', columns: columns(), rows: filtered(), pageSize: 10, searchKeys: ['name', 'subject'] }) +
+        createModal() +
+        UI.drawer('mg-campaign-drawer', { size: 'lg' });
+      UI.renderTable('mg-campaigns-table');
+    };
+
+    function openDetail(id) {
+      const c = Mkt.getCampaigns().find(function (x) { return x.id === id; });
+      if (!c) return;
+      const d = document.getElementById('mg-campaign-drawer');
+      d.querySelector('[data-drawer-head]').innerHTML = '<h2 class="truncate text-lg font-semibold text-heading">' + c.name + '</h2><p class="mt-0.5 truncate text-sm text-muted">' + c.subject + '</p>';
+      d.querySelector('[data-drawer-body]').innerHTML = detailBody(c);
+      UI.openDrawer('mg-campaign-drawer');
+    }
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-status-filter]');
+      if (sel) {
+        statusFilter = sel.value;
+        UI.setTableRows('mg-campaigns-table', filtered());
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-new-campaign]')) { UI.openModal('mg-campaign-modal'); return; }
+      const detail = e.target.closest('[data-detail]');
+      if (detail) { openDetail(Number(detail.getAttribute('data-detail'))); return; }
+      const send = e.target.closest('[data-send]');
+      if (send) { Mkt.sendCampaign(Number(send.getAttribute('data-send'))); UI.notify(t('campaigns.sent'), 'success'); UI.setTableRows('mg-campaigns-table', filtered()); return; }
+      const remove = e.target.closest('[data-remove]');
+      if (remove) { Mkt.removeCampaign(Number(remove.getAttribute('data-remove'))); UI.notify(t('campaigns.removed'), 'success'); UI.setTableRows('mg-campaigns-table', filtered()); return; }
+      const dsend = e.target.closest('[data-detail-send]');
+      if (dsend) { Mkt.sendCampaign(Number(dsend.getAttribute('data-detail-send'))); UI.notify(t('campaigns.sent'), 'success'); UI.closeDrawer('mg-campaign-drawer'); UI.setTableRows('mg-campaigns-table', filtered()); return; }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const f = e.target.closest('[data-campaign-form]');
+      if (!f) return;
+      e.preventDefault();
+      const t = UI.t;
+      const data = Object.fromEntries(new FormData(f).entries());
+      const err = f.querySelector('[data-form-error]');
+      if (!data.name || !data.subject || !data.sender || (data.body || '').length < 10) {
+        err.textContent = t('campaigns.form.errors.body');
+        err.classList.remove('hidden');
+        return;
+      }
+      Mkt.createCampaign(data);
+      UI.notify(data.scheduledAt ? t('campaigns.scheduled') : t('campaigns.draftSaved'), 'success');
+      UI.closeModal('mg-campaign-modal');
+      f.reset();
+      err.classList.add('hidden');
+      UI.setTableRows('mg-campaigns-table', filtered());
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

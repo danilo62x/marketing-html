@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Templates — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    const CATEGORIES = ['newsletter', 'promocao', 'boasvindas', 'transacional', 'evento'];
+    let category = '';
+
+    function gallery() {
+      const rows = category ? Mkt.getTemplates().filter(function (t) { return t.category === category; }) : Mkt.getTemplates();
+      return '<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">' + rows.map(function (tpl) { return UI.emailTemplateCard(tpl); }).join('') + '</div>';
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      const catSel = '<select data-category class="' + UI.selectClass + '"><option value="">' + t('templates.filters.all') + '</option>' + CATEGORIES.map(function (c) { return '<option value="' + c + '"' + (c === category ? ' selected' : '') + '>' + t('templates.categories.' + c) + '</option>'; }).join('') + '</select>';
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('templates.title'), subtitle: t('templates.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('templates.title') }],
+        }) +
+        UI.filterBar({ search: false, controls: catSel }) +
+        '<div id="mg-templates-grid">' + gallery() + '</div>' +
+        UI.modal('mg-template-modal', { size: 'lg' });
+    };
+
+    function openPreview(id) {
+      const tpl = Mkt.getTemplates().find(function (x) { return x.id === id; });
+      if (!tpl) return;
+      const t = UI.t;
+      const m = document.getElementById('mg-template-modal');
+      m.querySelector('h2').textContent = tpl.name;
+      const body =
+        '<div class="rounded-xl border border-themed bg-gray-50 p-6 dark:bg-gray-900"><div class="mx-auto max-w-md space-y-3 rounded-lg bg-white p-6 shadow-theme-sm dark:bg-gray-dark">' +
+        '<div class="h-8 w-2/3 rounded" style="background-color:' + tpl.color + '"></div>' +
+        '<div class="h-3 w-full rounded bg-gray-200 dark:bg-gray-700"></div><div class="h-3 w-full rounded bg-gray-200 dark:bg-gray-700"></div><div class="h-3 w-4/5 rounded bg-gray-200 dark:bg-gray-700"></div>' +
+        '<div class="h-24 w-full rounded bg-gray-100 dark:bg-gray-800"></div>' +
+        '<div class="h-3 w-full rounded bg-gray-200 dark:bg-gray-700"></div><div class="h-3 w-3/5 rounded bg-gray-200 dark:bg-gray-700"></div>' +
+        '<div class="mx-auto mt-2 h-9 w-1/2 rounded-lg" style="background-color:' + tpl.color + '"></div></div></div>';
+      m.querySelector('[data-modal-body]').innerHTML = body;
+      // update subtitle (replace existing or add)
+      const head = m.querySelector('h2').parentElement;
+      let sub = head.querySelector('p');
+      if (!sub) { sub = document.createElement('p'); sub.className = 'mt-0.5 text-sm text-muted'; head.appendChild(sub); }
+      sub.textContent = t('templates.categories.' + tpl.category);
+      UI.openModal('mg-template-modal');
+    }
+
+    function refresh() { const el = document.getElementById('mg-templates-grid'); if (el) el.innerHTML = gallery(); }
+
+    document.addEventListener('change', function (e) {
+      const sel = e.target.closest('[data-category]');
+      if (sel) { category = sel.value; refresh(); }
+    });
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const prev = e.target.closest('[data-preview-template]');
+      if (prev) { openPreview(Number(prev.getAttribute('data-preview-template'))); return; }
+      const use = e.target.closest('[data-use-template]');
+      if (use) { const tpl = Mkt.getTemplates().find(function (x) { return x.id === Number(use.getAttribute('data-use-template')); }); if (tpl) UI.notify(t('templates.usedToast', { name: tpl.name }), 'success'); return; }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Listas &amp; Segmentos — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    function grid() {
+      const lists = Mkt.getLists();
+      if (lists.length === 0) {
+        return UI.emptyState({ icon: 'list', title: UI.t('lists.emptyTitle'), description: UI.t('lists.emptyDesc') });
+      }
+      return '<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">' + lists.map(function (l) { return UI.listCard(l, { removable: true }); }).join('') + '</div>';
+    }
+
+    function createModal() {
+      const t = UI.t;
+      const inputCls = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+      const body =
+        '<form data-segment-form class="space-y-5">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('lists.form.name') + '</label><input name="name" required placeholder="' + t('lists.form.namePh') + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('lists.form.criteria') + '</label><textarea name="criteria" required rows="3" placeholder="' + t('lists.form.criteriaPh') + '" class="w-full rounded-lg border border-themed bg-transparent px-3.5 py-2.5 text-sm text-body outline-none focus:border-brand-300 focus-ring"></textarea><p class="mt-1 text-xs text-muted">' + t('lists.form.criteriaHint') + '</p></div>' +
+        '<p data-form-error class="hidden text-sm text-error-600"></p>' +
+        '<div class="flex justify-end gap-2 border-t border-themed pt-4"><button type="button" data-modal-close class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body hover:bg-gray-50 dark:hover:bg-gray-800">' + t('common.cancel') + '</button><button type="submit" class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white hover:bg-brand-600">' + t('lists.form.save') + '</button></div></form>';
+      return UI.modal('mg-segment-modal', { title: t('lists.new'), subtitle: t('lists.form.subtitle'), body: body });
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('lists.title'), subtitle: t('lists.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('lists.title') }],
+          action: '<button type="button" data-new-segment class="flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' + icon('plus', { size: 16 }) + ' ' + t('lists.new') + '</button>',
+        }) +
+        '<div id="mg-lists-grid">' + grid() + '</div>' +
+        createModal();
+    };
+
+    function refresh() { const el = document.getElementById('mg-lists-grid'); if (el) el.innerHTML = grid(); }
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-new-segment]')) { UI.openModal('mg-segment-modal'); return; }
+      const rm = e.target.closest('[data-remove-list]');
+      if (rm) { Mkt.removeList(Number(rm.getAttribute('data-remove-list'))); UI.notify(t('lists.removed'), 'success'); refresh(); return; }
+    });
+
+    document.addEventListener('submit', function (e) {
+      const f = e.target.closest('[data-segment-form]');
+      if (!f) return;
+      e.preventDefault();
+      const t = UI.t;
+      const data = Object.fromEntries(new FormData(f).entries());
+      const err = f.querySelector('[data-form-error]');
+      if (!data.name || !data.criteria) { err.textContent = t('lists.form.errors.name'); err.classList.remove('hidden'); return; }
+      Mkt.createSegment(data.name, data.criteria);
+      UI.notify(t('lists.created'), 'success');
+      UI.closeModal('mg-segment-modal');
+      f.reset();
+      err.classList.add('hidden');
+      refresh();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

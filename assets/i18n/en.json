@@ -1,0 +1,458 @@
+{
+  "brand": "EnvioMail",
+  "common": {
+    "search": "Search...",
+    "noResults": "No results found",
+    "previous": "Previous",
+    "next": "Next",
+    "cancel": "Cancel",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "viewAll": "View all",
+    "theme": "Theme"
+  },
+  "nav": {
+    "features": "Features",
+    "pricing": "Pricing",
+    "about": "About",
+    "contact": "Contact",
+    "login": "Log in",
+    "getStarted": "Get started free",
+    "dashboard": "Dashboard"
+  },
+  "appNav": {
+    "main": "General",
+    "engage": "Engagement",
+    "audience": "Audience",
+    "analyze": "Analyze",
+    "dashboard": "Dashboard",
+    "campaigns": "Campaigns",
+    "automations": "Automations",
+    "templates": "Templates",
+    "contacts": "Contacts",
+    "lists": "Lists & Segments",
+    "reports": "Reports",
+    "settings": "Settings",
+    "logout": "Log out",
+    "collapse": "Collapse",
+    "notifications": "Notifications",
+    "searchPlaceholder": "Search campaigns, contacts...",
+    "newCampaign": "New campaign",
+    "quotaLabel": "Sends this month"
+  },
+  "notifications": {
+    "sent": "Campaign \"{{name}}\" sent",
+    "opened": "Open rate reached {{name}}",
+    "subscribed": "{{name}} new subscribers today"
+  },
+  "auth": {
+    "loginTitle": "Welcome back",
+    "loginSubtitle": "Access your email marketing dashboard",
+    "registerTitle": "Create your account",
+    "registerSubtitle": "Start sending campaigns in minutes",
+    "email": "Email",
+    "password": "Password",
+    "name": "Name",
+    "remember": "Remember me",
+    "forgot": "Forgot password?",
+    "loginCta": "Log in",
+    "registerCta": "Create account",
+    "loggingIn": "Logging in...",
+    "registering": "Creating...",
+    "loginError": "Could not log in. Check your details.",
+    "loginSuccess": "Logged in successfully!",
+    "registerSuccess": "Account created successfully!",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "agree": "I agree to the Terms of Use and Privacy Policy.",
+    "errors": { "agree": "You must accept the terms." },
+    "demoTitle": "Demo account",
+    "demoHint": "Any email and password work in this demo."
+  },
+  "landing": {
+    "hero": {
+      "badge": "New: visual flow builder",
+      "title": "Email marketing & automation that convert",
+      "subtitle": "Create campaigns, segment your audience and automate entire journeys with a simple, powerful platform.",
+      "ctaPrimary": "Get started free",
+      "ctaSecondary": "See features",
+      "noCard": "No credit card · Free forever plan"
+    },
+    "stats": {
+      "deliverability": "Deliverability",
+      "openRate": "Avg. open rate",
+      "sent": "Emails sent",
+      "brands": "Active brands"
+    },
+    "features": {
+      "title": "Everything to grow with email",
+      "subtitle": "From your first campaign to advanced automation.",
+      "items": {
+        "campaigns": { "title": "Campaigns", "desc": "Create and send beautiful emails with a simple editor and scheduling." },
+        "automations": { "title": "Automations", "desc": "Build flows with triggers, waits and conditions — visually." },
+        "segments": { "title": "Segmentation", "desc": "Dynamic lists and segments based on behavior and tags." },
+        "templates": { "title": "Templates", "desc": "A gallery of ready-made templates for any occasion." },
+        "reports": { "title": "Reports", "desc": "Track opens, clicks and conversion in real time." },
+        "deliverability": { "title": "Deliverability", "desc": "SPF, DKIM and DMARC to land in the inbox." }
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "subtitle": "In three steps you're sending.",
+      "steps": {
+        "s1": { "title": "Import your audience", "desc": "Upload your contacts or connect your sources in seconds." },
+        "s2": { "title": "Create your campaign", "desc": "Pick a template, write and personalize with ease." },
+        "s3": { "title": "Send and measure", "desc": "Track results and optimize with automations." }
+      }
+    },
+    "integrations": {
+      "title": "Integrates with your stack",
+      "subtitle": "Connect CRM, e-commerce, forms and more."
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "q1": "Do I need a credit card to start?",
+      "a1": "No. The free plan is forever and requires no card.",
+      "q2": "Can I import my existing list?",
+      "a2": "Yes, you can import contacts via CSV or integrations in a few clicks.",
+      "q3": "How do you ensure deliverability?",
+      "a3": "Domain authentication (SPF/DKIM/DMARC) and reputation monitoring."
+    },
+    "cta": {
+      "title": "Ready to grow with email?",
+      "subtitle": "Create your free account and send your first campaign today.",
+      "button": "Get started now"
+    }
+  },
+  "marketing": {
+    "footer": {
+      "tagline": "The email marketing and automation platform for teams that want to grow.",
+      "privacy": "Privacy",
+      "rights": "All rights reserved.",
+      "docs": "Docs",
+      "help": "Help",
+      "changelog": "Changelog"
+    }
+  },
+  "features": {
+    "title": "Features",
+    "subtitle": "A complete platform for your campaigns and automations.",
+    "groups": {
+      "campaigns": {
+        "title": "Campaigns",
+        "desc": "Create, schedule and send emails that convert.",
+        "items": { "c1": "Simple, flexible email editor", "c2": "Scheduling and bulk sending", "c3": "Preview and A/B testing" }
+      },
+      "automations": {
+        "title": "Automations",
+        "desc": "Visual flows with triggers, waits and conditions.",
+        "items": { "a1": "Triggers by signup, tag or date", "a2": "Waits and conditional branches", "a3": "Per-step flow metrics" }
+      },
+      "audience": {
+        "title": "Audience",
+        "desc": "Organize contacts into lists and dynamic segments.",
+        "items": { "au1": "Tags and engagement scoring", "au2": "Behavior-based segments", "au3": "CSV import and integrations" }
+      },
+      "analytics": {
+        "title": "Analytics",
+        "desc": "Understand performance and optimize.",
+        "items": { "an1": "Opens, clicks and conversion", "an2": "List growth", "an3": "Exportable reports" }
+      }
+    }
+  },
+  "pricing": {
+    "title": "Plans & pricing",
+    "subtitle": "Choose the plan that fits your list size.",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "save": "(save 20%)",
+    "popular": "Most popular",
+    "perMonth": "mo",
+    "freePrice": "Free",
+    "choose": "Choose plan",
+    "upToContacts": "Up to {{count}} contacts",
+    "plans": {
+      "free": { "name": "Free", "desc": "To start sending." },
+      "starter": { "name": "Starter", "desc": "For small, growing lists." },
+      "growth": { "name": "Growth", "desc": "For teams scaling email." },
+      "scale": { "name": "Scale", "desc": "For high volume and automation." }
+    },
+    "features": {
+      "f1": "Unlimited campaigns",
+      "f2": "Ready-made templates",
+      "f3": "Basic reports",
+      "f4": "Automations",
+      "f5": "Dynamic segments",
+      "f6": "A/B testing",
+      "f7": "Priority support"
+    }
+  },
+  "about": {
+    "title": "About EnvioMail",
+    "subtitle": "We help brands connect with their audience over email — simply and effectively.",
+    "stats": { "sent": "Emails sent", "brands": "Brands", "deliverability": "Deliverability", "team": "Team members" },
+    "values": {
+      "mission": { "title": "Mission", "desc": "Make email marketing accessible and effective for any team." },
+      "trust": { "title": "Trust", "desc": "Privacy and deliverability at the heart of everything we do." },
+      "speed": { "title": "Speed", "desc": "From idea to send in minutes, without friction." }
+    },
+    "story": {
+      "title": "Our story",
+      "body": "We were born out of frustration with complex, expensive tools. We built a platform that combines power and simplicity, so anyone can create top-tier campaigns and automations."
+    }
+  },
+  "contact": {
+    "title": "Get in touch",
+    "subtitle": "Ask questions, request a demo or explore the plans.",
+    "info": {
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "addressValue": "1000 Paulista Ave — São Paulo, BR"
+    },
+    "form": {
+      "name": "Name",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "send": "Send message",
+      "sending": "Sending...",
+      "success": "Message sent! We'll be in touch soon.",
+      "errors": {
+        "name": "Enter your name",
+        "email": "Enter a valid email",
+        "subject": "Enter a subject",
+        "message": "Write at least 10 characters"
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {{name}}",
+    "kpis": {
+      "subscribers": "Subscribers",
+      "openRate": "Avg. open rate",
+      "clickRate": "Clicks",
+      "campaignsSent": "Campaigns sent",
+      "thisPeriod": "this period"
+    },
+    "series": {
+      "sends": "Sends",
+      "opens": "Opens",
+      "clicks": "Clicks",
+      "added": "Added",
+      "removed": "Removed"
+    },
+    "sendsTitle": "Sends and opens over time",
+    "growthTitle": "List growth",
+    "performanceTitle": "Performance by campaign",
+    "recentCampaigns": "Recent campaigns"
+  },
+  "campaigns": {
+    "title": "Campaigns",
+    "subtitle": "Create, schedule and track your sends.",
+    "new": "New campaign",
+    "send": "Send now",
+    "sent": "Campaign sent!",
+    "scheduled": "Campaign scheduled!",
+    "draftSaved": "Draft saved!",
+    "removed": "Campaign deleted.",
+    "statuses": { "rascunho": "Draft", "agendada": "Scheduled", "enviada": "Sent" },
+    "filters": { "allStatuses": "All statuses" },
+    "columns": {
+      "name": "Campaign",
+      "status": "Status",
+      "list": "List",
+      "recipients": "Recipients",
+      "openRate": "Opens",
+      "clickRate": "Clicks"
+    },
+    "form": {
+      "subtitle": "Fill in the send details.",
+      "name": "Campaign name",
+      "namePh": "e.g. May Newsletter",
+      "subjectField": "Email subject",
+      "subjectPh": "e.g. This month's news 📬",
+      "sender": "Sender",
+      "list": "Target list",
+      "body": "Email content",
+      "bodyPh": "Write the email body...",
+      "bodyHint": "Use {{nome}} to personalize with the contact's name.",
+      "schedule": "Schedule for",
+      "scheduleHint": "Leave blank to save as a draft.",
+      "save": "Save campaign",
+      "errors": {
+        "name": "Enter a name",
+        "subject": "Enter a subject",
+        "sender": "Enter a sender",
+        "list": "Select a list",
+        "body": "Write the content (min. 10 characters)"
+      }
+    },
+    "detail": {
+      "sender": "Sender",
+      "recipients": "Recipients",
+      "scheduled": "Scheduled for",
+      "sentAt": "Sent at",
+      "conversion": "Conversion",
+      "sent": "Sent",
+      "preview": "Preview",
+      "noMetrics": "Metrics appear after sending."
+    }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "subtitle": "Manage your audience and engagement.",
+    "import": "Import contacts",
+    "imported": "{{count}} contacts imported!",
+    "removed": "Contact deleted.",
+    "statuses": { "ativo": "Active", "inativo": "Inactive", "descadastrado": "Unsubscribed" },
+    "filters": { "allStatuses": "All statuses", "allTags": "All tags", "allLists": "All lists" },
+    "columns": {
+      "name": "Contact",
+      "tags": "Tags",
+      "engagement": "Engagement",
+      "status": "Status"
+    },
+    "detail": {
+      "received": "Received",
+      "opens": "Opens",
+      "clicks": "Clicks",
+      "engagement": "Engagement",
+      "lists": "Lists",
+      "subscribed": "Subscribed on"
+    }
+  },
+  "lists": {
+    "title": "Lists & Segments",
+    "subtitle": "Organize your audience by lists and segments.",
+    "new": "New segment",
+    "contacts": "contacts",
+    "created": "Segment created!",
+    "removed": "List removed.",
+    "emptyTitle": "No lists yet",
+    "emptyDesc": "Create your first segment to start organizing contacts.",
+    "kinds": { "lista": "List", "segmento": "Segment" },
+    "form": {
+      "subtitle": "Define the segment name and criteria.",
+      "name": "Name",
+      "namePh": "e.g. Engaged customers",
+      "criteria": "Criteria",
+      "criteriaPh": "e.g. opened in the last 30 days and has tag customer",
+      "criteriaHint": "Describe the contact inclusion rule.",
+      "save": "Create segment",
+      "errors": { "name": "Enter a name", "criteria": "Enter the criteria" }
+    }
+  },
+  "criteria": {
+    "newsletter": "All general newsletter subscribers",
+    "customers": "Contacts with at least one purchase",
+    "trial": "In trial period",
+    "cold": "No email opens in over 60 days",
+    "engaged": "Opened or clicked in the last 30 days",
+    "cart": "Added to cart and didn't check out",
+    "vip": "High-value customers",
+    "webinar": "Registered for the May webinar"
+  },
+  "automations": {
+    "title": "Automations",
+    "subtitle": "Build flows that work for you.",
+    "new": "New automation",
+    "activate": "Activate",
+    "pause": "Pause",
+    "activated": "Automation activated!",
+    "paused": "Automation paused.",
+    "created": "Automation created!",
+    "inFlow": "in flow",
+    "conv": "conv.",
+    "active": "{{count}} active",
+    "completed": "{{count}} completed",
+    "statuses": { "ativo": "Active", "pausado": "Paused" },
+    "form": {
+      "subtitle": "Choose a name and the starting trigger.",
+      "name": "Automation name",
+      "namePh": "e.g. Welcome",
+      "trigger": "Trigger",
+      "save": "Create automation",
+      "errors": { "name": "Enter a name" }
+    }
+  },
+  "flow": {
+    "wait": "Wait",
+    "types": { "gatilho": "Trigger", "email": "Email", "espera": "Wait", "condicao": "Condition" },
+    "trigger": {
+      "inscricao": "When they subscribe",
+      "data": "On a date",
+      "tag": "When they get a tag",
+      "clique": "When they click a link"
+    },
+    "condition": { "opened": "Opened the email?", "clicked": "Clicked the link?" }
+  },
+  "templates": {
+    "title": "Email templates",
+    "subtitle": "Start with a ready-made template and customize.",
+    "preview": "Preview",
+    "use": "Use template",
+    "uses": "{{count}} uses",
+    "usedToast": "Template \"{{name}}\" loaded in the editor.",
+    "filters": { "all": "All categories" },
+    "categories": {
+      "newsletter": "Newsletter",
+      "promocao": "Promotion",
+      "boasvindas": "Welcome",
+      "transacional": "Transactional",
+      "evento": "Event"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Opens, clicks and conversion for your campaigns.",
+    "totalSent": "Total sent",
+    "trendTitle": "Engagement trend",
+    "audienceTitle": "Audience by status",
+    "tableTitle": "Performance by campaign",
+    "date": "Date"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and sending preferences.",
+    "save": "Save changes",
+    "saved": "Changes saved!",
+    "tabs": { "profile": "Profile", "senders": "Senders", "domain": "Domain", "notifications": "Notifications" },
+    "profile": { "name": "Name", "email": "Email", "company": "Company" },
+    "senders": { "verified": "Verified", "pending": "Pending" },
+    "domain": {
+      "desc": "Authenticate your domain to improve deliverability.",
+      "ok": "Configured",
+      "missing": "Missing"
+    },
+    "notifications": {
+      "campaignSent": { "title": "Campaign sent", "desc": "Get notified when a send completes." },
+      "weeklyReport": { "title": "Weekly report", "desc": "A performance summary every Monday." },
+      "lowQuota": { "title": "Low quota", "desc": "Warn when little of the send limit remains." },
+      "newSubscriber": { "title": "New subscriber", "desc": "Notify on each new subscribed contact." }
+    }
+  },
+  "tags": {
+    "newsletter": "newsletter",
+    "cliente": "customer",
+    "trial": "trial",
+    "vip": "vip",
+    "evento": "event",
+    "beta": "beta",
+    "descontos": "deals"
+  },
+  "cookie": {
+    "title": "Cookies",
+    "desc": "We use cookies to improve your experience.",
+    "policy": "Cookie policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The page you're looking for doesn't exist or was moved.",
+    "back": "Back to home"
+  }
+}

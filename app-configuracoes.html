@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Configurações — Email Marketing</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/mkt.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+</head>
+<body data-shell="app">
+  <div id="app"><div id="page"></div></div>
+
+  <script>
+    let activeTab = 0;
+    const prefs = { campaignSent: true, weeklyReport: true, lowQuota: false, newSubscriber: false };
+
+    const inputCls = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3.5 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    function profileTab() {
+      const t = UI.t, user = Auth.getUser() || {};
+      return '<div class="surface-card max-w-xl space-y-5 rounded-2xl border p-6">' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.name') + '</label><input data-profile-name value="' + (user.name || '') + '" class="' + inputCls + '"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.email') + '</label><input value="' + (user.email || '') + '" disabled class="' + inputCls + ' opacity-60"/></div>' +
+        '<div><label class="mb-2 block text-sm font-medium text-heading">' + t('settings.profile.company') + '</label><input data-profile-company value="' + (user.company || '') + '" class="' + inputCls + '"/></div>' +
+        '<button type="button" data-save-profile class="rounded-lg bg-brand-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-brand-600">' + t('settings.save') + '</button></div>';
+    }
+
+    function sendersTab() {
+      const t = UI.t, icon = UI.icon;
+      const senders = [
+        { email: 'growth@empresa.com', name: 'Growth', verified: true },
+        { email: 'noticias@empresa.com', name: 'Newsletter', verified: true },
+        { email: 'vendas@empresa.com', name: 'Vendas', verified: false },
+      ];
+      const items = senders.map(function (s) {
+        return '<li class="flex items-center justify-between py-3"><div class="flex items-center gap-3"><span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('mail', { size: 16 }) + '</span><div><p class="text-sm font-medium text-heading">' + s.name + '</p><p class="text-xs text-muted">' + s.email + '</p></div></div>' +
+          UI.badge(t(s.verified ? 'settings.senders.verified' : 'settings.senders.pending'), s.verified ? 'success' : 'warning', { icon: s.verified ? 'check-circle' : 'clock' }) + '</li>';
+      }).join('');
+      return '<div class="surface-card max-w-2xl rounded-2xl border p-6"><ul class="divide-y divide-themed">' + items + '</ul></div>';
+    }
+
+    function domainTab() {
+      const t = UI.t;
+      const records = [
+        { type: 'SPF', host: 'empresa.com', ok: true },
+        { type: 'DKIM', host: 'mail._domainkey.empresa.com', ok: true },
+        { type: 'DMARC', host: '_dmarc.empresa.com', ok: false },
+      ];
+      const items = records.map(function (r) {
+        return '<li class="flex items-center justify-between rounded-xl border border-themed p-4"><div><p class="text-sm font-medium text-heading">' + r.type + '</p><p class="font-mono text-xs text-muted">' + r.host + '</p></div>' +
+          UI.badge(t(r.ok ? 'settings.domain.ok' : 'settings.domain.missing'), r.ok ? 'success' : 'error', { dot: true }) + '</li>';
+      }).join('');
+      return '<div class="surface-card max-w-2xl rounded-2xl border p-6"><p class="mb-4 text-sm text-muted">' + t('settings.domain.desc') + '</p><ul class="space-y-3">' + items + '</ul></div>';
+    }
+
+    function notificationsTab() {
+      const t = UI.t;
+      const keys = ['campaignSent', 'weeklyReport', 'lowQuota', 'newSubscriber'];
+      const items = keys.map(function (k) {
+        return '<li class="flex items-center justify-between py-4"><div><p class="text-sm font-medium text-heading">' + t('settings.notifications.' + k + '.title') + '</p><p class="text-xs text-muted">' + t('settings.notifications.' + k + '.desc') + '</p></div>' +
+          UI.switchToggle(prefs[k], 'data-pref="' + k + '"') + '</li>';
+      }).join('');
+      return '<div class="surface-card max-w-2xl rounded-2xl border p-6"><ul class="divide-y divide-themed">' + items + '</ul></div>';
+    }
+
+    function tabContent(i) {
+      return [profileTab, sendersTab, domainTab, notificationsTab][i]();
+    }
+
+    function tabItems() {
+      const t = UI.t;
+      return [
+        { label: t('settings.tabs.profile'), icon: 'user' },
+        { label: t('settings.tabs.senders'), icon: 'mail' },
+        { label: t('settings.tabs.domain'), icon: 'globe' },
+        { label: t('settings.tabs.notifications'), icon: 'bell' },
+      ];
+    }
+
+    window.renderPage = function () {
+      const t = UI.t;
+      document.getElementById('page').innerHTML =
+        UI.pageHeader({
+          title: t('settings.title'), subtitle: t('settings.subtitle'),
+          crumbs: [{ label: t('appNav.dashboard'), href: 'app.html' }, { label: t('settings.title') }],
+        }) +
+        UI.tabs(tabItems(), activeTab);
+      const panel = document.querySelector('[data-tab-panel]');
+      if (panel) panel.innerHTML = tabContent(activeTab);
+    };
+
+    // Tab switching hook used by layout.js delegation.
+    window.onTabChange = function (i, wrap) {
+      activeTab = i;
+      window.renderPage();
+    };
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      if (e.target.closest('[data-save-profile]')) {
+        const name = document.querySelector('[data-profile-name]');
+        const company = document.querySelector('[data-profile-company]');
+        Auth.updateProfile({ name: name ? name.value : '', company: company ? company.value : '' });
+        UI.notify(t('settings.saved'), 'success');
+        Layout.updateTopbar();
+        return;
+      }
+      const pref = e.target.closest('[data-pref]');
+      if (pref) {
+        const k = pref.getAttribute('data-pref');
+        prefs[k] = !prefs[k];
+        UI.notify(t('settings.saved'), 'success');
+        const panel = document.querySelector('[data-tab-panel]');
+        if (panel) panel.innerHTML = tabContent(activeTab);
+        return;
+      }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
